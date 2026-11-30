@@ -131,6 +131,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authPassword => 'パスワード';
 
   @override
+  String get authRetypePassword => 'パスワードを再入力';
+
+  @override
+  String get authPasswordsDoNotMatch => 'パスワードが一致しません。';
+
+  @override
   String get authSignIn => 'サインイン';
 
   @override
@@ -168,6 +174,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get authNotConfigured => 'このビルドではサインインが設定されていません。';
+
+  @override
+  String authWeakPassword(int minLength) {
+    return 'パスワードが短すぎます。$minLength 文字以上で入力してください。';
+  }
+
+  @override
+  String get authEmailAlreadyRegistered =>
+      'このメールアドレスは既に登録されています。サインインをお試しください。';
+
+  @override
+  String get authSignupDisabled => '現在、新規アカウント登録は無効になっています。';
+
+  @override
+  String get authRateLimited => '試行回数が多すぎます。しばらく待ってからもう一度お試しください。';
+
+  @override
+  String get authNetworkError =>
+      'サインインサービスに接続できませんでした。インターネット接続を確認して再試行してください。';
 
   @override
   String get authSignOut => 'サインアウト';

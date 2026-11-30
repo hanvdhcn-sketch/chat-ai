@@ -57,6 +57,8 @@
   "authSignInTitle": "Orbita にサインイン",
   "authEmail": "メールアドレス",
   "authPassword": "パスワード",
+  "authRetypePassword": "パスワードを再入力",
+  "authPasswordsDoNotMatch": "パスワードが一致しません。",
   "authSignIn": "サインイン",
   "authCreateAccount": "アカウントを作成",
   "authSwitchToSignUp": "初めての方はアカウントを作成",
@@ -70,6 +72,16 @@
   "authConfirmEmail": "メールを確認してアドレスを認証し、サインインしてください。",
   "authFailed": "サインインに失敗しました。入力内容を確認して再試行してください。",
   "authNotConfigured": "このビルドではサインインが設定されていません。",
+  "authWeakPassword": "パスワードが短すぎます。{minLength} 文字以上で入力してください。",
+  "@authWeakPassword": {
+    "placeholders": {
+      "minLength": { "type": "int" }
+    }
+  },
+  "authEmailAlreadyRegistered": "このメールアドレスは既に登録されています。サインインをお試しください。",
+  "authSignupDisabled": "現在、新規アカウント登録は無効になっています。",
+  "authRateLimited": "試行回数が多すぎます。しばらく待ってからもう一度お試しください。",
+  "authNetworkError": "サインインサービスに接続できませんでした。インターネット接続を確認して再試行してください。",
   "authSignOut": "サインアウト",
   "authAccount": "アカウント"
 }

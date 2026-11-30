@@ -57,6 +57,8 @@
   "authSignInTitle": "Sign in to Orbita",
   "authEmail": "Email",
   "authPassword": "Password",
+  "authRetypePassword": "Retype password",
+  "authPasswordsDoNotMatch": "Passwords do not match.",
   "authSignIn": "Sign in",
   "authCreateAccount": "Create account",
   "authSwitchToSignUp": "New here? Create an account",
@@ -70,6 +72,16 @@
   "authConfirmEmail": "Check your email to confirm your address, then sign in.",
   "authFailed": "Sign-in failed. Check your details and try again.",
   "authNotConfigured": "Sign-in is not configured in this build.",
+  "authWeakPassword": "Password is too short. Use at least {minLength} characters.",
+  "@authWeakPassword": {
+    "placeholders": {
+      "minLength": { "type": "int" }
+    }
+  },
+  "authEmailAlreadyRegistered": "An account with this email already exists. Try signing in instead.",
+  "authSignupDisabled": "New account sign-ups are currently disabled.",
+  "authRateLimited": "Too many attempts. Please wait a moment and try again.",
+  "authNetworkError": "Couldn't reach the sign-in service. Check your internet connection and try again.",
   "authSignOut": "Sign out",
   "authAccount": "Account"
 }

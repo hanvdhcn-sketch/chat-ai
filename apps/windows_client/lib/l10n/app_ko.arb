@@ -57,6 +57,8 @@
   "authSignInTitle": "Orbita 로그인",
   "authEmail": "이메일",
   "authPassword": "비밀번호",
+  "authRetypePassword": "비밀번호 다시 입력",
+  "authPasswordsDoNotMatch": "비밀번호가 일치하지 않습니다.",
   "authSignIn": "로그인",
   "authCreateAccount": "계정 만들기",
   "authSwitchToSignUp": "처음이신가요? 계정 만들기",
@@ -70,6 +72,16 @@
   "authConfirmEmail": "이메일을 확인해 주소를 인증한 다음 로그인하세요.",
   "authFailed": "로그인에 실패했습니다. 입력한 정보를 확인하고 다시 시도하세요.",
   "authNotConfigured": "이 빌드에는 로그인이 구성되어 있지 않습니다.",
+  "authWeakPassword": "비밀번호가 너무 짧습니다. {minLength}자 이상 입력하세요.",
+  "@authWeakPassword": {
+    "placeholders": {
+      "minLength": { "type": "int" }
+    }
+  },
+  "authEmailAlreadyRegistered": "이 이메일로 가입된 계정이 이미 있습니다. 로그인해 보세요.",
+  "authSignupDisabled": "현재 새 계정 가입이 비활성화되어 있습니다.",
+  "authRateLimited": "시도 횟수가 너무 많습니다. 잠시 후 다시 시도하세요.",
+  "authNetworkError": "로그인 서비스에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
   "authSignOut": "로그아웃",
   "authAccount": "계정"
 }

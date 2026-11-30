@@ -57,6 +57,8 @@
   "authSignInTitle": "Entrar no Orbita",
   "authEmail": "E-mail",
   "authPassword": "Senha",
+  "authRetypePassword": "Digite a senha novamente",
+  "authPasswordsDoNotMatch": "As senhas não coincidem.",
   "authSignIn": "Entrar",
   "authCreateAccount": "Criar conta",
   "authSwitchToSignUp": "Novo por aqui? Crie uma conta",
@@ -70,6 +72,16 @@
   "authConfirmEmail": "Confira seu e-mail para confirmar o endereço e depois entre.",
   "authFailed": "Falha ao entrar. Confira os dados e tente novamente.",
   "authNotConfigured": "O login não está configurado nesta versão.",
+  "authWeakPassword": "A senha é muito curta. Use pelo menos {minLength} caracteres.",
+  "@authWeakPassword": {
+    "placeholders": {
+      "minLength": { "type": "int" }
+    }
+  },
+  "authEmailAlreadyRegistered": "Já existe uma conta com este e-mail. Tente entrar.",
+  "authSignupDisabled": "O cadastro de novas contas está desativado no momento.",
+  "authRateLimited": "Muitas tentativas. Aguarde um momento e tente novamente.",
+  "authNetworkError": "Não foi possível conectar ao serviço de login. Verifique sua conexão com a internet e tente novamente.",
   "authSignOut": "Sair",
   "authAccount": "Conta"
 }

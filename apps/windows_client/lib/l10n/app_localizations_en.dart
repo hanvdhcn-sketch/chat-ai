@@ -135,6 +135,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authPassword => 'Password';
 
   @override
+  String get authRetypePassword => 'Retype password';
+
+  @override
+  String get authPasswordsDoNotMatch => 'Passwords do not match.';
+
+  @override
   String get authSignIn => 'Sign in';
 
   @override
@@ -173,6 +179,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authNotConfigured => 'Sign-in is not configured in this build.';
+
+  @override
+  String authWeakPassword(int minLength) {
+    return 'Password is too short. Use at least $minLength characters.';
+  }
+
+  @override
+  String get authEmailAlreadyRegistered =>
+      'An account with this email already exists. Try signing in instead.';
+
+  @override
+  String get authSignupDisabled =>
+      'New account sign-ups are currently disabled.';
+
+  @override
+  String get authRateLimited =>
+      'Too many attempts. Please wait a moment and try again.';
+
+  @override
+  String get authNetworkError =>
+      'Couldn\'t reach the sign-in service. Check your internet connection and try again.';
 
   @override
   String get authSignOut => 'Sign out';

@@ -135,6 +135,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get authPassword => 'Contraseña';
 
   @override
+  String get authRetypePassword => 'Vuelve a escribir la contraseña';
+
+  @override
+  String get authPasswordsDoNotMatch => 'Las contraseñas no coinciden.';
+
+  @override
   String get authSignIn => 'Iniciar sesión';
 
   @override
@@ -176,6 +182,27 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get authNotConfigured =>
       'El inicio de sesión no está configurado en esta compilación.';
+
+  @override
+  String authWeakPassword(int minLength) {
+    return 'La contraseña es demasiado corta. Usa al menos $minLength caracteres.';
+  }
+
+  @override
+  String get authEmailAlreadyRegistered =>
+      'Ya existe una cuenta con este correo. Intenta iniciar sesión.';
+
+  @override
+  String get authSignupDisabled =>
+      'El registro de nuevas cuentas está desactivado actualmente.';
+
+  @override
+  String get authRateLimited =>
+      'Demasiados intentos. Espera un momento e inténtalo de nuevo.';
+
+  @override
+  String get authNetworkError =>
+      'No se pudo conectar con el servicio de inicio de sesión. Revisa tu conexión a internet e inténtalo de nuevo.';
 
   @override
   String get authSignOut => 'Cerrar sesión';

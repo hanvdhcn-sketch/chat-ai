@@ -57,6 +57,8 @@
   "authSignInTitle": "Bei Orbita anmelden",
   "authEmail": "E-Mail",
   "authPassword": "Passwort",
+  "authRetypePassword": "Passwort erneut eingeben",
+  "authPasswordsDoNotMatch": "Die Passwörter stimmen nicht überein.",
   "authSignIn": "Anmelden",
   "authCreateAccount": "Konto erstellen",
   "authSwitchToSignUp": "Neu hier? Konto erstellen",
@@ -70,6 +72,16 @@
   "authConfirmEmail": "Bestätige deine Adresse über die E-Mail und melde dich dann an.",
   "authFailed": "Anmeldung fehlgeschlagen. Prüfe deine Angaben und versuche es erneut.",
   "authNotConfigured": "Die Anmeldung ist in diesem Build nicht konfiguriert.",
+  "authWeakPassword": "Das Passwort ist zu kurz. Verwende mindestens {minLength} Zeichen.",
+  "@authWeakPassword": {
+    "placeholders": {
+      "minLength": { "type": "int" }
+    }
+  },
+  "authEmailAlreadyRegistered": "Es gibt bereits ein Konto mit dieser E-Mail. Versuche dich anzumelden.",
+  "authSignupDisabled": "Die Registrierung neuer Konten ist derzeit deaktiviert.",
+  "authRateLimited": "Zu viele Versuche. Bitte warte einen Moment und versuche es erneut.",
+  "authNetworkError": "Der Anmeldedienst ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
   "authSignOut": "Abmelden",
   "authAccount": "Konto"
 }

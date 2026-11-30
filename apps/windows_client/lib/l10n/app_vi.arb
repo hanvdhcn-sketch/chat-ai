@@ -57,6 +57,8 @@
   "authSignInTitle": "Đăng nhập Orbita",
   "authEmail": "Email",
   "authPassword": "Mật khẩu",
+  "authRetypePassword": "Nhập lại mật khẩu",
+  "authPasswordsDoNotMatch": "Mật khẩu không khớp.",
   "authSignIn": "Đăng nhập",
   "authCreateAccount": "Tạo tài khoản",
   "authSwitchToSignUp": "Chưa có tài khoản? Tạo tài khoản",
@@ -70,6 +72,16 @@
   "authConfirmEmail": "Kiểm tra email để xác nhận địa chỉ, sau đó đăng nhập.",
   "authFailed": "Đăng nhập thất bại. Hãy kiểm tra thông tin và thử lại.",
   "authNotConfigured": "Bản dựng này chưa được cấu hình đăng nhập.",
+  "authWeakPassword": "Mật khẩu quá ngắn. Hãy dùng ít nhất {minLength} ký tự.",
+  "@authWeakPassword": {
+    "placeholders": {
+      "minLength": { "type": "int" }
+    }
+  },
+  "authEmailAlreadyRegistered": "Email này đã có tài khoản. Hãy thử đăng nhập.",
+  "authSignupDisabled": "Hiện đang tắt tính năng đăng ký tài khoản mới.",
+  "authRateLimited": "Quá nhiều lần thử. Vui lòng đợi một lát rồi thử lại.",
+  "authNetworkError": "Không thể kết nối dịch vụ đăng nhập. Hãy kiểm tra kết nối mạng và thử lại.",
   "authSignOut": "Đăng xuất",
   "authAccount": "Tài khoản"
 }

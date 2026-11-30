@@ -135,6 +135,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get authPassword => 'Mot de passe';
 
   @override
+  String get authRetypePassword => 'Confirmer le mot de passe';
+
+  @override
+  String get authPasswordsDoNotMatch =>
+      'Les mots de passe ne correspondent pas.';
+
+  @override
   String get authSignIn => 'Se connecter';
 
   @override
@@ -176,6 +183,27 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get authNotConfigured =>
       'La connexion n\'est pas configurée dans cette version.';
+
+  @override
+  String authWeakPassword(int minLength) {
+    return 'Le mot de passe est trop court. Utilisez au moins $minLength caractères.';
+  }
+
+  @override
+  String get authEmailAlreadyRegistered =>
+      'Un compte existe déjà avec cet e-mail. Essayez de vous connecter.';
+
+  @override
+  String get authSignupDisabled =>
+      'La création de nouveaux comptes est actuellement désactivée.';
+
+  @override
+  String get authRateLimited =>
+      'Trop de tentatives. Veuillez patienter un instant et réessayer.';
+
+  @override
+  String get authNetworkError =>
+      'Impossible de joindre le service de connexion. Vérifiez votre connexion Internet et réessayez.';
 
   @override
   String get authSignOut => 'Se déconnecter';

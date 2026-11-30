@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -200,6 +202,166 @@ void main() {
     );
     expect(await auth.signInWithPassword('a@b.co', 'pw'), AuthOutcome.failed);
     expect(auth.error, 'auth_not_configured');
+    expect(auth.failureReason, AuthFailureReason.notConfigured);
+  });
+
+  test('malformed supabase url is treated as not configured', () async {
+    final auth = AuthService(
+      client: MockClient((_) async => _json({})),
+      supabaseUrl: 'proj.supabase.co',
+      supabaseAnonKey: 'anon',
+      apiBaseUrl: _api,
+      devStub: false,
+    );
+    expect(auth.configured, isFalse);
+    expect(await auth.signUpWithPassword('a@b.co', '123456789'),
+        AuthOutcome.failed);
+    expect(auth.failureReason, AuthFailureReason.notConfigured);
+  });
+
+  test('401 invalid API key maps to notConfigured', () async {
+    final auth = _service(MockClient((_) async => _json(
+          {'message': 'Invalid API key'},
+          401,
+        )));
+    expect(await auth.signUpWithPassword('a@b.co', '123456789'),
+        AuthOutcome.failed);
+    expect(auth.failureReason, AuthFailureReason.notConfigured);
+    expect(auth.error, 'auth_not_configured');
+  });
+
+  test('weak password extracts minimum length from Supabase response',
+      () async {
+    final auth = _service(MockClient((_) async => _json(
+          {
+            'code': 422,
+            'error_code': 'weak_password',
+            'msg': 'Password should be at least 8 characters.',
+            'weak_password': {
+              'reasons': ['length'],
+            },
+          },
+          422,
+        )));
+    expect(await auth.signUpWithPassword('a@b.co', '12345'), AuthOutcome.failed);
+    expect(auth.failureReason, AuthFailureReason.weakPassword);
+    expect(auth.passwordMinLength, 8);
+  });
+
+  test('weak password falls back to default minimum length of 6', () async {
+    final auth = _service(MockClient((_) async => _json(
+          {'error_code': 'weak_password', 'msg': 'Weak password'},
+          422,
+        )));
+    expect(await auth.signUpWithPassword('a@b.co', '123'), AuthOutcome.failed);
+    expect(auth.failureReason, AuthFailureReason.weakPassword);
+    expect(auth.passwordMinLength, AuthService.defaultPasswordMinLength);
+  });
+
+  test('already registered email maps to emailAlreadyRegistered on 422',
+      () async {
+    final auth = _service(MockClient((_) async => _json(
+          {
+            'code': 422,
+            'error_code': 'user_already_exists',
+            'msg': 'User already registered',
+          },
+          422,
+        )));
+    expect(await auth.signUpWithPassword('a@b.co', '123456789'),
+        AuthOutcome.failed);
+    expect(auth.failureReason, AuthFailureReason.emailAlreadyRegistered);
+  });
+
+  test('obfuscated 200 signup with empty identities maps to emailAlreadyRegistered',
+      () async {
+    final auth = _service(MockClient((_) async => _json({
+          'id': '11111111-1111-1111-1111-111111111111',
+          'email': 'a@b.co',
+          'identities': <dynamic>[],
+        })));
+    expect(await auth.signUpWithPassword('a@b.co', '123456789'),
+        AuthOutcome.failed);
+    expect(auth.failureReason, AuthFailureReason.emailAlreadyRegistered);
+  });
+
+  test('signup returning 201 with session signs the user in', () async {
+    final auth = _service(MockClient((req) async {
+      if (req.url.path == '/auth/v1/signup') {
+        return _json(_sessionBody(), 201);
+      }
+      return _json({}, 404);
+    }));
+    expect(await auth.signUpWithPassword('a@b.co', '123456789'),
+        AuthOutcome.signedIn);
+    expect(auth.status, AuthStatus.signedIn);
+    expect(auth.accessToken, 'access-1');
+  });
+
+  test('sign-in with unconfirmed email returns confirmEmail instead of failed',
+      () async {
+    final auth = _service(MockClient((_) async => _json(
+          {
+            'code': 400,
+            'error_code': 'email_not_confirmed',
+            'msg': 'Email not confirmed',
+          },
+          400,
+        )));
+    expect(await auth.signInWithPassword('a@b.co', '123456789'),
+        AuthOutcome.confirmEmail);
+    expect(auth.failureReason, isNull);
+  });
+
+  test('signup disabled maps to signupDisabled', () async {
+    final auth = _service(MockClient((_) async => _json(
+          {
+            'code': 422,
+            'error_code': 'signup_disabled',
+            'msg': 'Signups not allowed for this instance',
+          },
+          422,
+        )));
+    expect(await auth.signUpWithPassword('a@b.co', '123456789'),
+        AuthOutcome.failed);
+    expect(auth.failureReason, AuthFailureReason.signupDisabled);
+  });
+
+  test('rate limit maps to rateLimited', () async {
+    final auth = _service(MockClient((_) async => _json(
+          {
+            'code': 429,
+            'error_code': 'over_email_send_rate_limit',
+            'msg': 'Email rate limit exceeded',
+          },
+          429,
+        )));
+    expect(await auth.signUpWithPassword('a@b.co', '123456789'),
+        AuthOutcome.failed);
+    expect(auth.failureReason, AuthFailureReason.rateLimited);
+  });
+
+  test('network and timeout exceptions map to networkError', () async {
+    final socketAuth = _service(MockClient((_) async {
+      throw const SocketException('Failed host lookup');
+    }));
+    expect(await socketAuth.signUpWithPassword('a@b.co', '123456789'),
+        AuthOutcome.failed);
+    expect(socketAuth.failureReason, AuthFailureReason.networkError);
+
+    final timeoutAuth = _service(MockClient((_) async {
+      throw TimeoutException('timed out');
+    }));
+    expect(await timeoutAuth.signUpWithPassword('a@b.co', '123456789'),
+        AuthOutcome.failed);
+    expect(timeoutAuth.failureReason, AuthFailureReason.networkError);
+
+    final clientAuth = _service(MockClient((_) async {
+      throw http.ClientException('Connection reset');
+    }));
+    expect(await clientAuth.signUpWithPassword('a@b.co', '123456789'),
+        AuthOutcome.failed);
+    expect(clientAuth.failureReason, AuthFailureReason.networkError);
   });
 
   test('dev stub signs in with the stub token', () async {

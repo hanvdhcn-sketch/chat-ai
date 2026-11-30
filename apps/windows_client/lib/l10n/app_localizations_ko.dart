@@ -131,6 +131,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authPassword => '비밀번호';
 
   @override
+  String get authRetypePassword => '비밀번호 다시 입력';
+
+  @override
+  String get authPasswordsDoNotMatch => '비밀번호가 일치하지 않습니다.';
+
+  @override
   String get authSignIn => '로그인';
 
   @override
@@ -168,6 +174,23 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get authNotConfigured => '이 빌드에는 로그인이 구성되어 있지 않습니다.';
+
+  @override
+  String authWeakPassword(int minLength) {
+    return '비밀번호가 너무 짧습니다. $minLength자 이상 입력하세요.';
+  }
+
+  @override
+  String get authEmailAlreadyRegistered => '이 이메일로 가입된 계정이 이미 있습니다. 로그인해 보세요.';
+
+  @override
+  String get authSignupDisabled => '현재 새 계정 가입이 비활성화되어 있습니다.';
+
+  @override
+  String get authRateLimited => '시도 횟수가 너무 많습니다. 잠시 후 다시 시도하세요.';
+
+  @override
+  String get authNetworkError => '로그인 서비스에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.';
 
   @override
   String get authSignOut => '로그아웃';

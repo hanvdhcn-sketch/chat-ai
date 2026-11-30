@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer' as developer;
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -12,6 +14,16 @@ import 'startup_clock.dart';
 enum AuthStatus { unknown, signedOut, signedIn }
 
 enum AuthOutcome { signedIn, confirmEmail, codeSent, failed }
+
+enum AuthFailureReason {
+  notConfigured,
+  weakPassword,
+  emailAlreadyRegistered,
+  signupDisabled,
+  rateLimited,
+  networkError,
+  unknown,
+}
 
 class AuthSession {
   AuthSession({
@@ -74,9 +86,9 @@ class AuthService extends ChangeNotifier {
     bool? devStub,
     DateTime Function()? now,
   })  : _client = client ?? http.Client(),
-        _supabaseUrl = _trimSlash(supabaseUrl ?? AppConfig.supabaseUrl),
-        _anonKey = supabaseAnonKey ?? AppConfig.supabaseAnonKey,
-        _apiBaseUrl = _trimSlash(apiBaseUrl ?? AppConfig.apiBaseUrl),
+        _supabaseUrl = _trimUrl(supabaseUrl ?? AppConfig.supabaseUrl),
+        _anonKey = (supabaseAnonKey ?? AppConfig.supabaseAnonKey).trim(),
+        _apiBaseUrl = _trimUrl(apiBaseUrl ?? AppConfig.apiBaseUrl),
         _devStub = devStub ?? AppConfig.devStubAuthEnabled,
         _now = now ?? DateTime.now;
 
@@ -94,6 +106,11 @@ class AuthService extends ChangeNotifier {
   static const _meTimeout = Duration(seconds: 3);
   static const _authTimeout = Duration(seconds: 15);
   static const _refreshSkew = Duration(seconds: 60);
+  static const int defaultPasswordMinLength = 6;
+  static final _minLengthRe = RegExp(
+    r'at least\s+(\d+)\s+char',
+    caseSensitive: false,
+  );
 
   ChatUser? user;
   String? accessToken;
@@ -102,6 +119,8 @@ class AuthService extends ChangeNotifier {
   bool loading = false;
   bool busy = false;
   String? error;
+  AuthFailureReason? failureReason;
+  int? passwordMinLength;
 
   /// Human-readable detail from the last failed sign-in attempt (server text).
   String? authMessage;
@@ -109,11 +128,22 @@ class AuthService extends ChangeNotifier {
   Future<bool>? _refreshing;
 
   bool get isDevStub => _devStub;
-  bool get configured => _supabaseUrl.isNotEmpty && _anonKey.isNotEmpty;
+  bool get configured {
+    if (_supabaseUrl.isEmpty || _anonKey.isEmpty) return false;
+    final uri = Uri.tryParse(_supabaseUrl);
+    return uri != null &&
+        (uri.scheme == 'https' || uri.scheme == 'http') &&
+        uri.host.isNotEmpty;
+  }
+
   String? get email => session?.email ?? user?.email;
 
-  static String _trimSlash(String v) =>
-      v.endsWith('/') ? v.substring(0, v.length - 1) : v;
+  static String _trimUrl(String v) {
+    final trimmed = v.trim();
+    return trimmed.endsWith('/')
+        ? trimmed.substring(0, trimmed.length - 1)
+        : trimmed;
+  }
 
   Future<SharedPreferences> get _prefs => SharedPreferences.getInstance();
 
@@ -228,50 +258,63 @@ class AuthService extends ChangeNotifier {
       .timeout(_meTimeout);
 
   Future<AuthOutcome> signInWithPassword(String email, String password) async {
-    return _guard(() async {
+    return _guard('signIn', () async {
       final res = await _post(
         '/auth/v1/token?grant_type=password',
         {'email': email.trim(), 'password': password},
       );
-      return _handleSessionResponse(res, email.trim());
+      return _handleSessionResponse(res, email.trim(), operation: 'signIn');
     });
   }
 
   /// Creates the account. Supabase either signs in at once or requires the
   /// user to confirm their address first ([AuthOutcome.confirmEmail]).
   Future<AuthOutcome> signUpWithPassword(String email, String password) async {
-    return _guard(() async {
+    return _guard('signUp', () async {
       final res = await _post(
         '/auth/v1/signup',
         {'email': email.trim(), 'password': password},
       );
       if (res.statusCode == 200 || res.statusCode == 201) {
         final body = _json(res);
-        if (body['access_token'] == null) return AuthOutcome.confirmEmail;
+        final sessionMap = _extractSessionMap(body);
+        if (sessionMap['access_token'] == null) {
+          final identities = body['identities'];
+          if (identities is List && identities.isEmpty) {
+            authMessage = 'user_already_exists';
+            failureReason = AuthFailureReason.emailAlreadyRegistered;
+            _logFailure('signUp', res.statusCode, 'user_already_exists');
+            return AuthOutcome.failed;
+          }
+          return AuthOutcome.confirmEmail;
+        }
       }
-      return _handleSessionResponse(res, email.trim());
+      return _handleSessionResponse(res, email.trim(), operation: 'signUp');
     });
   }
 
   Future<AuthOutcome> sendEmailCode(String email) async {
-    return _guard(() async {
+    return _guard('sendEmailCode', () async {
       final res = await _post(
         '/auth/v1/otp',
         {'email': email.trim(), 'create_user': true},
       );
       if (res.statusCode == 200) return AuthOutcome.codeSent;
-      authMessage = _errorMessage(res);
-      return AuthOutcome.failed;
+      return _handleErrorResponse(res, operation: 'sendEmailCode');
     });
   }
 
   Future<AuthOutcome> verifyEmailCode(String email, String code) async {
-    return _guard(() async {
+    return _guard('verifyEmailCode', () async {
       final res = await _post(
         '/auth/v1/verify',
         {'type': 'email', 'email': email.trim(), 'token': code.trim()},
       );
-      return _handleSessionResponse(res, email.trim());
+      return _handleSessionResponse(
+        res,
+        email.trim(),
+        operation: 'verifyEmailCode',
+      );
     });
   }
 
@@ -309,28 +352,66 @@ class AuthService extends ChangeNotifier {
     status = AuthStatus.signedOut;
   }
 
-  Future<AuthOutcome> _guard(Future<AuthOutcome> Function() body) async {
+  Future<AuthOutcome> _guard(
+    String operation,
+    Future<AuthOutcome> Function() body,
+  ) async {
+    failureReason = null;
+    passwordMinLength = null;
+    authMessage = null;
     if (!configured) {
-      authMessage = null;
       error = 'auth_not_configured';
+      failureReason = AuthFailureReason.notConfigured;
+      _logFailure(operation, 0, 'auth_not_configured');
       notifyListeners();
       return AuthOutcome.failed;
     }
+    error = null;
     busy = true;
-    authMessage = null;
     notifyListeners();
     try {
       return await body();
     } on TimeoutException {
       authMessage = 'timeout';
+      failureReason = AuthFailureReason.networkError;
+      _logFailure(operation, 0, 'timeout');
+      return AuthOutcome.failed;
+    } on SocketException {
+      authMessage = 'network_error';
+      failureReason = AuthFailureReason.networkError;
+      _logFailure(operation, 0, 'socket_exception');
+      return AuthOutcome.failed;
+    } on HandshakeException {
+      authMessage = 'network_error';
+      failureReason = AuthFailureReason.networkError;
+      _logFailure(operation, 0, 'handshake_exception');
+      return AuthOutcome.failed;
+    } on HttpException {
+      authMessage = 'network_error';
+      failureReason = AuthFailureReason.networkError;
+      _logFailure(operation, 0, 'http_exception');
+      return AuthOutcome.failed;
+    } on http.ClientException {
+      authMessage = 'network_error';
+      failureReason = AuthFailureReason.networkError;
+      _logFailure(operation, 0, 'client_exception');
       return AuthOutcome.failed;
     } catch (e) {
-      authMessage = e.toString();
+      authMessage = e.runtimeType.toString();
+      failureReason = AuthFailureReason.unknown;
+      _logFailure(operation, 0, e.runtimeType.toString());
       return AuthOutcome.failed;
     } finally {
       busy = false;
       notifyListeners();
     }
+  }
+
+  void _logFailure(String operation, int statusCode, String code) {
+    developer.log(
+      'auth $operation failed status=$statusCode code=$code reason=${failureReason?.name ?? 'none'}',
+      name: 'chatai.auth',
+    );
   }
 
   Future<http.Response> _post(String path, Map<String, dynamic> body) {
@@ -355,6 +436,13 @@ class AuthService extends ChangeNotifier {
     }
   }
 
+  Map<String, dynamic> _extractSessionMap(Map<String, dynamic> j) {
+    if (j['access_token'] != null) return j;
+    final nested = j['session'];
+    if (nested is Map<String, dynamic>) return nested;
+    return j;
+  }
+
   String _errorMessage(http.Response res) {
     final b = _json(res);
     return (b['msg'] ??
@@ -365,17 +453,86 @@ class AuthService extends ChangeNotifier {
         .toString();
   }
 
+  AuthOutcome _handleErrorResponse(
+    http.Response res, {
+    required String operation,
+  }) {
+    final body = _json(res);
+    final code =
+        (body['error_code'] ?? body['error'] ?? '').toString().toLowerCase();
+    final msg = _errorMessage(res);
+    final msgLower = msg.toLowerCase();
+
+    if (code == 'email_not_confirmed' ||
+        msgLower.contains('email not confirmed')) {
+      authMessage = null;
+      failureReason = null;
+      error = null;
+      return AuthOutcome.confirmEmail;
+    }
+
+    authMessage = msg;
+    if (res.statusCode == 401 &&
+        (msgLower.contains('api key') ||
+            msgLower.contains('apikey') ||
+            code == 'invalid_api_key' ||
+            code == 'no_api_key')) {
+      error = 'auth_not_configured';
+      failureReason = AuthFailureReason.notConfigured;
+    } else if (code == 'weak_password' ||
+        msgLower.contains('password should be at least') ||
+        msgLower.contains('password is too short') ||
+        msgLower.contains('weak password')) {
+      failureReason = AuthFailureReason.weakPassword;
+      final match = _minLengthRe.firstMatch(msg);
+      final parsed = match == null ? null : int.tryParse(match.group(1)!);
+      passwordMinLength =
+          (parsed != null && parsed > 0) ? parsed : defaultPasswordMinLength;
+    } else if (code == 'user_already_exists' ||
+        code == 'email_exists' ||
+        msgLower.contains('already registered') ||
+        msgLower.contains('already exists')) {
+      failureReason = AuthFailureReason.emailAlreadyRegistered;
+    } else if (code == 'signup_disabled' ||
+        code == 'email_provider_disabled' ||
+        msgLower.contains('signups not allowed') ||
+        msgLower.contains('signup is disabled') ||
+        msgLower.contains('sign-ups are disabled') ||
+        msgLower.contains('email signups are disabled')) {
+      failureReason = AuthFailureReason.signupDisabled;
+    } else if (res.statusCode == 429 ||
+        code == 'over_request_rate_limit' ||
+        code == 'over_email_send_rate_limit' ||
+        code == 'over_sms_send_rate_limit' ||
+        msgLower.contains('rate limit') ||
+        msgLower.contains('too many requests') ||
+        msgLower.contains('you can only request this after')) {
+      failureReason = AuthFailureReason.rateLimited;
+    } else {
+      failureReason = AuthFailureReason.unknown;
+    }
+
+    _logFailure(
+      operation,
+      res.statusCode,
+      code.isEmpty ? 'http_${res.statusCode}' : code,
+    );
+    return AuthOutcome.failed;
+  }
+
   Future<AuthOutcome> _handleSessionResponse(
     http.Response res,
-    String fallbackEmail,
-  ) async {
-    if (res.statusCode != 200) {
-      authMessage = _errorMessage(res);
-      return AuthOutcome.failed;
+    String fallbackEmail, {
+    required String operation,
+  }) async {
+    if (res.statusCode != 200 && res.statusCode != 201) {
+      return _handleErrorResponse(res, operation: operation);
     }
     final next = _sessionFrom(_json(res), fallbackEmail);
     if (next == null) {
       authMessage = 'invalid_session_response';
+      failureReason = AuthFailureReason.unknown;
+      _logFailure(operation, res.statusCode, 'invalid_session_response');
       return AuthOutcome.failed;
     }
     await _adopt(next);
@@ -384,11 +541,12 @@ class AuthService extends ChangeNotifier {
   }
 
   AuthSession? _sessionFrom(Map<String, dynamic> j, String fallbackEmail) {
-    final access = j['access_token'] as String?;
-    final refresh = j['refresh_token'] as String?;
+    final s = _extractSessionMap(j);
+    final access = s['access_token'] as String?;
+    final refresh = s['refresh_token'] as String?;
     if (access == null || refresh == null) return null;
-    final expiresAt = j['expires_at'];
-    final expiresIn = j['expires_in'];
+    final expiresAt = s['expires_at'];
+    final expiresIn = s['expires_in'];
     final DateTime exp;
     if (expiresAt is num) {
       exp = DateTime.fromMillisecondsSinceEpoch(expiresAt.toInt() * 1000);
@@ -397,7 +555,7 @@ class AuthService extends ChangeNotifier {
     } else {
       exp = _now().add(const Duration(hours: 1));
     }
-    final u = j['user'];
+    final u = s['user'] ?? j['user'];
     return AuthSession(
       accessToken: access,
       refreshToken: refresh,

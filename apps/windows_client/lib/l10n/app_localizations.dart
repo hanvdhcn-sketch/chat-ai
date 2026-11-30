@@ -337,6 +337,18 @@ abstract class AppLocalizations {
   /// **'Password'**
   String get authPassword;
 
+  /// No description provided for @authRetypePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Retype password'**
+  String get authRetypePassword;
+
+  /// No description provided for @authPasswordsDoNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match.'**
+  String get authPasswordsDoNotMatch;
+
   /// No description provided for @authSignIn.
   ///
   /// In en, this message translates to:
@@ -414,6 +426,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign-in is not configured in this build.'**
   String get authNotConfigured;
+
+  /// No description provided for @authWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password is too short. Use at least {minLength} characters.'**
+  String authWeakPassword(int minLength);
+
+  /// No description provided for @authEmailAlreadyRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists. Try signing in instead.'**
+  String get authEmailAlreadyRegistered;
+
+  /// No description provided for @authSignupDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'New account sign-ups are currently disabled.'**
+  String get authSignupDisabled;
+
+  /// No description provided for @authRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a moment and try again.'**
+  String get authRateLimited;
+
+  /// No description provided for @authNetworkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the sign-in service. Check your internet connection and try again.'**
+  String get authNetworkError;
 
   /// No description provided for @authSignOut.
   ///

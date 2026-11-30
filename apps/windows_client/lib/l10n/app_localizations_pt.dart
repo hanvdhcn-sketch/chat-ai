@@ -135,6 +135,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get authPassword => 'Palavra-passe';
 
   @override
+  String get authRetypePassword => 'Voltar a escrever a palavra-passe';
+
+  @override
+  String get authPasswordsDoNotMatch => 'As palavras-passe não coincidem.';
+
+  @override
   String get authSignIn => 'Iniciar sessão';
 
   @override
@@ -176,6 +182,27 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get authNotConfigured =>
       'O início de sessão não está configurado nesta versão.';
+
+  @override
+  String authWeakPassword(int minLength) {
+    return 'A palavra-passe é demasiado curta. Utilize pelo menos $minLength caracteres.';
+  }
+
+  @override
+  String get authEmailAlreadyRegistered =>
+      'Já existe uma conta com este e-mail. Tente iniciar sessão.';
+
+  @override
+  String get authSignupDisabled =>
+      'O registo de novas contas está atualmente desativado.';
+
+  @override
+  String get authRateLimited =>
+      'Demasiadas tentativas. Aguarde um momento e tente novamente.';
+
+  @override
+  String get authNetworkError =>
+      'Não foi possível contactar o serviço de início de sessão. Verifique a sua ligação à Internet e tente novamente.';
 
   @override
   String get authSignOut => 'Terminar sessão';
@@ -315,6 +342,12 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get authPassword => 'Senha';
 
   @override
+  String get authRetypePassword => 'Digite a senha novamente';
+
+  @override
+  String get authPasswordsDoNotMatch => 'As senhas não coincidem.';
+
+  @override
   String get authSignIn => 'Entrar';
 
   @override
@@ -355,6 +388,27 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get authNotConfigured => 'O login não está configurado nesta versão.';
+
+  @override
+  String authWeakPassword(int minLength) {
+    return 'A senha é muito curta. Use pelo menos $minLength caracteres.';
+  }
+
+  @override
+  String get authEmailAlreadyRegistered =>
+      'Já existe uma conta com este e-mail. Tente entrar.';
+
+  @override
+  String get authSignupDisabled =>
+      'O cadastro de novas contas está desativado no momento.';
+
+  @override
+  String get authRateLimited =>
+      'Muitas tentativas. Aguarde um momento e tente novamente.';
+
+  @override
+  String get authNetworkError =>
+      'Não foi possível conectar ao serviço de login. Verifique sua conexão com a internet e tente novamente.';
 
   @override
   String get authSignOut => 'Sair';

@@ -19,8 +19,15 @@ class AppConfig {
     defaultValue: '',
   );
 
-  static bool get supabaseConfigured =>
-      supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
+  static bool get supabaseConfigured {
+    final url = supabaseUrl.trim();
+    final key = supabaseAnonKey.trim();
+    if (url.isEmpty || key.isEmpty) return false;
+    final uri = Uri.tryParse(url);
+    return uri != null &&
+        (uri.scheme == 'https' || uri.scheme == 'http') &&
+        uri.host.isNotEmpty;
+  }
 
   static const _allowDevStubAuth = bool.fromEnvironment('ALLOW_DEV_STUB_AUTH');
 

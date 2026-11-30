@@ -57,6 +57,8 @@
   "authSignInTitle": "Connectez-vous à Orbita",
   "authEmail": "E-mail",
   "authPassword": "Mot de passe",
+  "authRetypePassword": "Confirmer le mot de passe",
+  "authPasswordsDoNotMatch": "Les mots de passe ne correspondent pas.",
   "authSignIn": "Se connecter",
   "authCreateAccount": "Créer un compte",
   "authSwitchToSignUp": "Nouveau ? Créez un compte",
@@ -70,6 +72,16 @@
   "authConfirmEmail": "Vérifiez votre e-mail pour confirmer votre adresse, puis connectez-vous.",
   "authFailed": "Échec de la connexion. Vérifiez vos informations et réessayez.",
   "authNotConfigured": "La connexion n'est pas configurée dans cette version.",
+  "authWeakPassword": "Le mot de passe est trop court. Utilisez au moins {minLength} caractères.",
+  "@authWeakPassword": {
+    "placeholders": {
+      "minLength": { "type": "int" }
+    }
+  },
+  "authEmailAlreadyRegistered": "Un compte existe déjà avec cet e-mail. Essayez de vous connecter.",
+  "authSignupDisabled": "La création de nouveaux comptes est actuellement désactivée.",
+  "authRateLimited": "Trop de tentatives. Veuillez patienter un instant et réessayer.",
+  "authNetworkError": "Impossible de joindre le service de connexion. Vérifiez votre connexion Internet et réessayez.",
   "authSignOut": "Se déconnecter",
   "authAccount": "Compte"
 }
