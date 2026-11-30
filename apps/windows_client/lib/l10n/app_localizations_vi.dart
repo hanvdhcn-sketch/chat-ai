@@ -135,6 +135,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get authPassword => 'Mật khẩu';
 
   @override
+  String get authRetypePassword => 'Nhập lại mật khẩu';
+
+  @override
+  String get authPasswordsDoNotMatch => 'Mật khẩu không khớp.';
+
+  @override
   String get authSignIn => 'Đăng nhập';
 
   @override
@@ -175,6 +181,27 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get authNotConfigured => 'Bản dựng này chưa được cấu hình đăng nhập.';
+
+  @override
+  String authWeakPassword(int minLength) {
+    return 'Mật khẩu quá ngắn. Hãy dùng ít nhất $minLength ký tự.';
+  }
+
+  @override
+  String get authEmailAlreadyRegistered =>
+      'Email này đã có tài khoản. Hãy thử đăng nhập.';
+
+  @override
+  String get authSignupDisabled =>
+      'Hiện đang tắt tính năng đăng ký tài khoản mới.';
+
+  @override
+  String get authRateLimited =>
+      'Quá nhiều lần thử. Vui lòng đợi một lát rồi thử lại.';
+
+  @override
+  String get authNetworkError =>
+      'Không thể kết nối dịch vụ đăng nhập. Hãy kiểm tra kết nối mạng và thử lại.';
 
   @override
   String get authSignOut => 'Đăng xuất';

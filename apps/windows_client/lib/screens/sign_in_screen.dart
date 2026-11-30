@@ -17,6 +17,7 @@ class SignInScreen extends StatefulWidget {
 class _SignInScreenState extends State<SignInScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _confirmPassword = TextEditingController();
   final _code = TextEditingController();
   _Mode _mode = _Mode.password;
   bool _codeSent = false;
@@ -27,6 +28,7 @@ class _SignInScreenState extends State<SignInScreen> {
   void dispose() {
     _email.dispose();
     _password.dispose();
+    _confirmPassword.dispose();
     _code.dispose();
     super.dispose();
   }
@@ -35,9 +37,36 @@ class _SignInScreenState extends State<SignInScreen> {
     setState(() {
       _mode = mode;
       _codeSent = false;
+      _confirmPassword.clear();
       _notice = null;
       _failure = null;
     });
+  }
+
+  String _failureMessage(AuthService auth, AppLocalizations loc) {
+    final reason = auth.failureReason;
+    if (reason == null && auth.error == 'auth_not_configured') {
+      return loc.authNotConfigured;
+    }
+    switch (reason) {
+      case AuthFailureReason.notConfigured:
+        return loc.authNotConfigured;
+      case AuthFailureReason.weakPassword:
+        return loc.authWeakPassword(
+          auth.passwordMinLength ?? AuthService.defaultPasswordMinLength,
+        );
+      case AuthFailureReason.emailAlreadyRegistered:
+        return loc.authEmailAlreadyRegistered;
+      case AuthFailureReason.signupDisabled:
+        return loc.authSignupDisabled;
+      case AuthFailureReason.rateLimited:
+        return loc.authRateLimited;
+      case AuthFailureReason.networkError:
+        return loc.authNetworkError;
+      case AuthFailureReason.unknown:
+      case null:
+        return loc.authFailed;
+    }
   }
 
   Future<void> _submit(AuthService auth, AppLocalizations loc) async {
@@ -56,6 +85,10 @@ class _SignInScreenState extends State<SignInScreen> {
         outcome = await auth.signInWithPassword(email, _password.text);
       case _Mode.signUp:
         if (_password.text.isEmpty) return;
+        if (_password.text != _confirmPassword.text) {
+          setState(() => _failure = loc.authPasswordsDoNotMatch);
+          return;
+        }
         outcome = await auth.signUpWithPassword(email, _password.text);
       case _Mode.code:
         if (_codeSent) {
@@ -72,14 +105,13 @@ class _SignInScreenState extends State<SignInScreen> {
           break;
         case AuthOutcome.confirmEmail:
           _notice = loc.authConfirmEmail;
+          _confirmPassword.clear();
           _mode = _Mode.password;
         case AuthOutcome.codeSent:
           _codeSent = true;
           _notice = loc.authCodeSent;
         case AuthOutcome.failed:
-          _failure = auth.error == 'auth_not_configured'
-              ? loc.authNotConfigured
-              : loc.authFailed;
+          _failure = _failureMessage(auth, loc);
       }
     });
   }
@@ -119,9 +151,9 @@ class _SignInScreenState extends State<SignInScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
+                    const Text(
                       AppTheme.brandName,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.w700,
                         color: AppTheme.ink,
@@ -155,9 +187,27 @@ class _SignInScreenState extends State<SignInScreen> {
                               ? AutofillHints.newPassword
                               : AutofillHints.password,
                         ],
-                        onSubmitted: (_) => _submit(auth, loc),
+                        textInputAction: _mode == _Mode.signUp
+                            ? TextInputAction.next
+                            : TextInputAction.done,
+                        onSubmitted: _mode == _Mode.signUp
+                            ? null
+                            : (_) => _submit(auth, loc),
                         decoration:
                             InputDecoration(labelText: loc.authPassword),
+                      ),
+                    ],
+                    if (_mode == _Mode.signUp) ...[
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _confirmPassword,
+                        enabled: !auth.busy,
+                        obscureText: true,
+                        autofillHints: const [AutofillHints.newPassword],
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) => _submit(auth, loc),
+                        decoration:
+                            InputDecoration(labelText: loc.authRetypePassword),
                       ),
                     ],
                     if (isCode && _codeSent) ...[

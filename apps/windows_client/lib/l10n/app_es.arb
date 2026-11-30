@@ -57,6 +57,8 @@
   "authSignInTitle": "Inicia sesión en Orbita",
   "authEmail": "Correo electrónico",
   "authPassword": "Contraseña",
+  "authRetypePassword": "Vuelve a escribir la contraseña",
+  "authPasswordsDoNotMatch": "Las contraseñas no coinciden.",
   "authSignIn": "Iniciar sesión",
   "authCreateAccount": "Crear cuenta",
   "authSwitchToSignUp": "¿Eres nuevo? Crea una cuenta",
@@ -70,6 +72,16 @@
   "authConfirmEmail": "Revisa tu correo para confirmar tu dirección y luego inicia sesión.",
   "authFailed": "No se pudo iniciar sesión. Revisa tus datos e inténtalo de nuevo.",
   "authNotConfigured": "El inicio de sesión no está configurado en esta compilación.",
+  "authWeakPassword": "La contraseña es demasiado corta. Usa al menos {minLength} caracteres.",
+  "@authWeakPassword": {
+    "placeholders": {
+      "minLength": { "type": "int" }
+    }
+  },
+  "authEmailAlreadyRegistered": "Ya existe una cuenta con este correo. Intenta iniciar sesión.",
+  "authSignupDisabled": "El registro de nuevas cuentas está desactivado actualmente.",
+  "authRateLimited": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
+  "authNetworkError": "No se pudo conectar con el servicio de inicio de sesión. Revisa tu conexión a internet e inténtalo de nuevo.",
   "authSignOut": "Cerrar sesión",
   "authAccount": "Cuenta"
 }

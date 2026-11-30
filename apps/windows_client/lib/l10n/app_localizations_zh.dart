@@ -130,6 +130,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authPassword => '密码';
 
   @override
+  String get authRetypePassword => '再次输入密码';
+
+  @override
+  String get authPasswordsDoNotMatch => '两次输入的密码不一致。';
+
+  @override
   String get authSignIn => '登录';
 
   @override
@@ -167,6 +173,23 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get authNotConfigured => '此版本未配置登录功能。';
+
+  @override
+  String authWeakPassword(int minLength) {
+    return '密码太短，请至少使用 $minLength 个字符。';
+  }
+
+  @override
+  String get authEmailAlreadyRegistered => '该邮箱已注册账户，请尝试直接登录。';
+
+  @override
+  String get authSignupDisabled => '当前已暂停新账户注册。';
+
+  @override
+  String get authRateLimited => '尝试次数过多，请稍后再试。';
+
+  @override
+  String get authNetworkError => '无法连接到登录服务，请检查网络连接后重试。';
 
   @override
   String get authSignOut => '退出登录';

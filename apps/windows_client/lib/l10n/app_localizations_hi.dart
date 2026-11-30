@@ -135,6 +135,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get authPassword => 'पासवर्ड';
 
   @override
+  String get authRetypePassword => 'पासवर्ड फिर से लिखें';
+
+  @override
+  String get authPasswordsDoNotMatch => 'पासवर्ड मेल नहीं खाते।';
+
+  @override
   String get authSignIn => 'साइन इन';
 
   @override
@@ -175,6 +181,26 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get authNotConfigured => 'इस बिल्ड में साइन-इन कॉन्फ़िगर नहीं है।';
+
+  @override
+  String authWeakPassword(int minLength) {
+    return 'पासवर्ड बहुत छोटा है। कम से कम $minLength अक्षर उपयोग करें।';
+  }
+
+  @override
+  String get authEmailAlreadyRegistered =>
+      'इस ईमेल से पहले से एक खाता मौजूद है। साइन इन करने का प्रयास करें।';
+
+  @override
+  String get authSignupDisabled => 'नए खातों का पंजीकरण फ़िलहाल बंद है।';
+
+  @override
+  String get authRateLimited =>
+      'बहुत अधिक प्रयास किए गए। कृपया कुछ देर रुकें और फिर प्रयास करें।';
+
+  @override
+  String get authNetworkError =>
+      'साइन-इन सेवा से संपर्क नहीं हो सका। अपना इंटरनेट कनेक्शन जाँचें और फिर प्रयास करें।';
 
   @override
   String get authSignOut => 'साइन आउट';

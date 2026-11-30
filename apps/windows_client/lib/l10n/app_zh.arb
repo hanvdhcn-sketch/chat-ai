@@ -57,6 +57,8 @@
   "authSignInTitle": "登录 Orbita",
   "authEmail": "邮箱",
   "authPassword": "密码",
+  "authRetypePassword": "再次输入密码",
+  "authPasswordsDoNotMatch": "两次输入的密码不一致。",
   "authSignIn": "登录",
   "authCreateAccount": "创建账户",
   "authSwitchToSignUp": "新用户？创建账户",
@@ -70,6 +72,16 @@
   "authConfirmEmail": "请查收邮件并确认邮箱地址，然后登录。",
   "authFailed": "登录失败，请检查信息后重试。",
   "authNotConfigured": "此版本未配置登录功能。",
+  "authWeakPassword": "密码太短，请至少使用 {minLength} 个字符。",
+  "@authWeakPassword": {
+    "placeholders": {
+      "minLength": { "type": "int" }
+    }
+  },
+  "authEmailAlreadyRegistered": "该邮箱已注册账户，请尝试直接登录。",
+  "authSignupDisabled": "当前已暂停新账户注册。",
+  "authRateLimited": "尝试次数过多，请稍后再试。",
+  "authNetworkError": "无法连接到登录服务，请检查网络连接后重试。",
   "authSignOut": "退出登录",
   "authAccount": "账户"
 }

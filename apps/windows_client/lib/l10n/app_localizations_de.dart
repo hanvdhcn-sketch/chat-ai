@@ -135,6 +135,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get authPassword => 'Passwort';
 
   @override
+  String get authRetypePassword => 'Passwort erneut eingeben';
+
+  @override
+  String get authPasswordsDoNotMatch => 'Die Passwörter stimmen nicht überein.';
+
+  @override
   String get authSignIn => 'Anmelden';
 
   @override
@@ -176,6 +182,27 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get authNotConfigured =>
       'Die Anmeldung ist in diesem Build nicht konfiguriert.';
+
+  @override
+  String authWeakPassword(int minLength) {
+    return 'Das Passwort ist zu kurz. Verwende mindestens $minLength Zeichen.';
+  }
+
+  @override
+  String get authEmailAlreadyRegistered =>
+      'Es gibt bereits ein Konto mit dieser E-Mail. Versuche dich anzumelden.';
+
+  @override
+  String get authSignupDisabled =>
+      'Die Registrierung neuer Konten ist derzeit deaktiviert.';
+
+  @override
+  String get authRateLimited =>
+      'Zu viele Versuche. Bitte warte einen Moment und versuche es erneut.';
+
+  @override
+  String get authNetworkError =>
+      'Der Anmeldedienst ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.';
 
   @override
   String get authSignOut => 'Abmelden';
